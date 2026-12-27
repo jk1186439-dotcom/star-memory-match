@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星尘记忆翻牌 · 免费在线记忆小游戏</title>
+<meta name="description" content="星尘记忆翻牌是一款免费、免注册、离线可用的网页记忆小游戏：三种难度、计时计步、最佳成绩记录，手机和电脑都能玩。">
+<meta name="keywords" content="记忆游戏,翻牌游戏,益智小游戏,在线小游戏,专注力训练">
+<meta property="og:title" content="星尘记忆翻牌">
+<meta property="og:description" content="翻开卡牌，记住星尘的位置，配对成功即可消除。三种难度，挑战你的记忆力！">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#0f1428; --panel:#1a2142; --panel2:#232c55; --text:#eef1ff; --muted:#a7b0d8;
+    --accent:#ffd166; --accent2:#6ee7c8; --card:#2b3568; --card-open:#39468a; --matched:#1f5c4d;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    background:radial-gradient(1000px 600px at 80% -10%,#2a3570 0%,transparent 60%),
+               radial-gradient(800px 500px at 0% 110%,#173a4d 0%,transparent 55%),var(--bg);
+    color:var(--text);min-height:100vh;padding:20px 14px 40px;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  header{text-align:center;margin:14px 0 18px}
+  h1{font-size:clamp(28px,6vw,40px);letter-spacing:2px}
+  h1 .star{color:var(--accent)}
+  .sub{color:var(--muted);margin-top:8px;font-size:15px;line-height:1.6}
+  .panel{background:rgba(26,33,66,.85);border:1px solid rgba(255,255,255,.08);
+    border-radius:var(--radius);padding:16px;backdrop-filter:blur(6px)}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-bottom:14px}
+  .seg{display:flex;background:var(--panel2);border-radius:999px;padding:4px;gap:4px}
+  .seg button{border:0;background:transparent;color:var(--muted);padding:8px 16px;border-radius:999px;
+    font-size:15px;cursor:pointer;transition:.2s}
+  .seg button.active{background:var(--accent);color:#3a2c00;font-weight:700}
+  .btn{border:0;border-radius:999px;padding:10px 22px;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
+  .btn-primary{background:var(--accent2);color:#06382b}
+  .btn-primary:hover{filter:brightness(1.08)}
+  .btn-ghost{background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,.2);font-weight:400}
+  .stats{display:flex;justify-content:space-around;text-align:center;margin:6px 0 16px;flex-wrap:wrap;gap:8px}
+  .stat .num{font-size:26px;font-weight:800;color:var(--accent)}
+  .stat .label{font-size:13px;color:var(--muted);margin-top:2px}
+  .board{display:grid;gap:10px;justify-content:center;margin:0 auto}
+  .board.cols-4{grid-template-columns:repeat(4,1fr);max-width:520px}
+  .board.cols-5{grid-template-columns:repeat(5,1fr);max-width:600px}
+  .board.cols-6{grid-template-columns:repeat(6,1fr);max-width:660px}
+  .card{aspect-ratio:3/4;border:0;border-radius:14px;cursor:pointer;position:relative;
+    background:linear-gradient(145deg,var(--card),#20295a);color:var(--text);
+    font-size:clamp(24px,6vw,40px);display:flex;align-items:center;justify-content:center;
+    transition:transform .25s,background .25s;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  .card:hover:not(.open):not(.matched){transform:translateY(-3px)}
+  .card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .card .face{opacity:0;transform:scale(.6);transition:.25s}
+  .card .back{position:absolute;color:rgba(255,209,102,.55);font-size:clamp(18px,4vw,26px)}
+  .card.open{background:linear-gradient(145deg,var(--card-open),#2c3878)}
+  .card.open .face{opacity:1;transform:scale(1)}
+  .card.open .back{opacity:0}
+  .card.matched{background:linear-gradient(145deg,var(--matched),#17473c);cursor:default}
+  .card.matched .face{opacity:1;transform:scale(1)}
+  .card.matched .back{opacity:0}
+  .card.wrong{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .hint{text-align:center;color:var(--muted);font-size:14px;margin-top:16px;line-height:1.7}
+  .best{text-align:center;color:var(--accent2);font-size:14px;margin-top:6px;min-height:20px}
+  .modal{position:fixed;inset:0;background:rgba(6,8,20,.72);display:none;
+    align-items:center;justify-content:center;padding:20px;z-index:10}
+  .modal.show{display:flex}
+  .modal-card{background:var(--panel);border:1px solid rgba(255,255,255,.12);border-radius:20px;
+    padding:32px 28px;text-align:center;max-width:400px;width:100%;animation:pop .3s}
+  @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal-card h2{font-size:28px;margin-bottom:10px}
+  .modal-card p{color:var(--muted);line-height:1.8;margin-bottom:20px}
+  .modal-card .big{color:var(--accent);font-size:20px;font-weight:800}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px;line-height:1.8}
+  @media (max-width:480px){.board{gap:7px}.card{border-radius:10px}.seg button{padding:7px 12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="star">★</span> 星尘记忆翻牌</h1>
+    <p class="sub">翻开两张卡牌，图案相同即可配对消除。<br>记住每一颗星尘的位置，用最少的步数全部找齐！</p>
+  </header>
+
+  <div class="panel">
+    <div class="controls">
+      <div class="seg" role="group" aria-label="难度选择">
+        <button data-level="easy" class="active">简单 4×3</button>
+        <button data-level="normal">普通 4×4</button>
+        <button data-level="hard">困难 6×5</button>
+      </div>
+      <button class="btn btn-primary" id="restartBtn">重新开始</button>
+      <button class="btn btn-ghost" id="soundBtn" aria-pressed="true">音效：开</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num" id="timeNum">0:00</div><div class="label">用时</div></div>
+      <div class="stat"><div class="num" id="movesNum">0</div><div class="label">步数</div></div>
+      <div class="stat"><div class="num" id="pairsNum">0/6</div><div class="label">已配对</div></div>
+    </div>
+
+    <div class="board cols-4" id="board" aria-label="游戏棋盘"></div>
+
+    <p class="best" id="bestLine"></p>
+    <p class="hint">玩法：点击任意卡牌翻开，再翻第二张；相同则保留，不同则扣回。<br>支持键盘 Tab 选择 + 回车翻牌。成绩只保存在你自己的浏览器里。</p>
+  </div>
+
+  <footer>原创小游戏 · 免注册 · 无广告 · 离线可用<br>把本页保存到本地，双击打开也能玩。</footer>
+</div>
+
+<div class="modal" id="winModal" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+  <div class="modal-card">
+    <h2 id="winTitle">🎉 全部配对成功！</h2>
+    <p id="winText"></p>
+    <button class="btn btn-primary" id="againBtn">再来一局</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+// 原创符号池（通用 Unicode 符号，非他人素材）
+var SYMBOLS = ["★","♥","◆","●","▲","✿","☀","☾","♞","⚑","✚","⬟","♣","♦","⬢"];
+var LEVELS = {
+  easy:   { cols: 4, pairs: 6,  name: "简单" },
+  normal: { cols: 4, pairs: 8,  name: "普通" },
+  hard:   { cols: 6, pairs: 15, name: "困难" }
+};
+
+var level = "easy";
+var first = null, lock = false, moves = 0, matchedPairs = 0;
+var startTime = null, timerId = null, soundOn = true;
+
+var board = document.getElementById("board");
+var timeNum = document.getElementById("timeNum");
+var movesNum = document.getElementById("movesNum");
+var pairsNum = document.getElementById("pairsNum");
+var bestLine = document.getElementById("bestLine");
+var winModal = document.getElementById("winModal");
+var winText = document.getElementById("winText");
+
+function shuffle(arr) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+function fmtTime(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+function beep(freq, dur) {
+  if (!soundOn) return;
+  try {
+    var ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
+    var osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.frequency.value = freq; osc.type = "sine";
+    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + dur);
+  } catch (e) { /* 无音频设备时静默 */ }
+}
+function bestKey() { return "star-memory-best-" + level; }
+function showBest() {
+  var raw = null;
+  try { raw = localStorage.getItem(bestKey()); } catch (e) {}
+  if (raw) {
+    var b = JSON.parse(raw);
+    bestLine.textContent = LEVELS[level].name + "难度最佳成绩：" + b.moves + " 步 · 用时 " + fmtTime(b.seconds);
+  } else {
+    bestLine.textContent = LEVELS[level].name + "难度暂无最佳成绩，来创造第一个纪录吧。";
+  }
+}
+function updateStats() {
+  movesNum.textContent = moves;
+  pairsNum.textContent = matchedPairs + "/" + LEVELS[level].pairs;
+}
+function startTimer() {
+  if (timerId) return;
+  startTime = Date.now();
+  timerId = setInterval(function () {
+    timeNum.textContent = fmtTime(Math.floor((Date.now() - startTime) / 1000));
+  }, 500);
+}
+function stopTimer() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+}
+
+function newGame() {
+  stopTimer();
+  first = null; lock = false; moves = 0; matchedPairs = 0; startTime = null;
+  timeNum.textContent = "0:00";
+  updateStats(); showBest();
+  winModal.classList.remove("show");
+
+  var cfg = LEVELS[level];
+  var deck = shuffle(SYMBOLS.slice(0, cfg.pairs).concat(SYMBOLS.slice(0, cfg.pairs)));
+  board.className = "board cols-" + cfg.cols;
+  board.innerHTML = "";
+  deck.forEach(function (sym, idx) {
+    var btn = document.createElement("button");
+    btn.className = "card";
+    btn.type = "button";
+    btn.dataset.symbol = sym;
+    btn.setAttribute("aria-label", "第 " + (idx + 1) + " 张卡牌，未翻开");
+    btn.innerHTML = '<span class="back">✦</span><span class="face">' + sym + "</span>";
+    btn.addEventListener("click", function () { flip(btn); });
+    board.appendChild(btn);
+  });
+}
+
+function flip(card) {
+  if (lock || card.classList.contains("open") || card.classList.contains("matched")) return;
+  startTimer();
+  card.classList.add("open");
+  card.setAttribute("aria-label", "卡牌图案 " + card.dataset.symbol);
+  beep(520, 0.08);
+
+  if (!first) { first = card; return; }
+
+  moves++; updateStats();
+  if (first.dataset.symbol === card.dataset.symbol) {
+    first.classList.add("matched"); card.classList.add("matched");
+    first = null; matchedPairs++; updateStats();
+    beep(880, 0.15);
+    if (matchedPairs === LEVELS[level].pairs) win();
+  } else {
+    lock = true;
+    var a = first, b = card; first = null;
+    a.classList.add("wrong"); b.classList.add("wrong");
+    beep(220, 0.15);
+    setTimeout(function () {
+      a.classList.remove("open", "wrong"); b.classList.remove("open", "wrong");
+      a.setAttribute("aria-label", "卡牌，未翻开");
+      b.setAttribute("aria-label", "卡牌，未翻开");
+      lock = false;
+    }, 750);
+  }
+}
+
+function win() {
+  stopTimer();
+  var seconds = Math.max(1, Math.floor((Date.now() - startTime) / 1000));
+  timeNum.textContent = fmtTime(seconds);
+  var isRecord = false;
+  try {
+    var raw = localStorage.getItem(bestKey());
+    var old = raw ? JSON.parse(raw) : null;
+    if (!old || moves < old.moves || (moves === old.moves && seconds < old.seconds)) {
+      localStorage.setItem(bestKey(), JSON.stringify({ moves: moves, seconds: seconds }));
+      isRecord = true;
+    }
+  } catch (e) {}
+  showBest();
+  winText.innerHTML = LEVELS[level].name + "难度完成<br>步数 <span class=\"big\">" + moves +
+    "</span> · 用时 <span class=\"big\">" + fmtTime(seconds) + "</span>" +
+    (isRecord ? "<br>🏆 新纪录！已保存为最佳成绩。" : "");
+  beep(660, 0.15); setTimeout(function () { beep(880, 0.2); }, 160);
+  setTimeout(function () { winModal.classList.add("show"); }, 450);
+}
+
+document.querySelectorAll(".seg button").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    document.querySelectorAll(".seg button").forEach(function (b) { b.classList.remove("active"); });
+    btn.classList.add("active");
+    level = btn.dataset.level;
+    newGame();
+  });
+});
+document.getElementById("restartBtn").addEventListener("click", newGame);
+document.getElementById("againBtn").addEventListener("click", newGame);
+document.getElementById("soundBtn").addEventListener("click", function () {
+  soundOn = !soundOn;
+  this.textContent = "音效：" + (soundOn ? "开" : "关");
+  this.setAttribute("aria-pressed", String(soundOn));
+});
+winModal.addEventListener("click", function (e) {
+  if (e.target === winModal) winModal.classList.remove("show");
+});
+
+newGame();
+</script>
+</body>
+</html>
