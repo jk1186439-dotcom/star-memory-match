@@ -1,39 +1,38 @@
-# ★ 星尘记忆翻牌
+# Star Memory Match · 星尘记忆翻牌
 
-一款免费、免注册、无广告的网页记忆翻牌小游戏。翻开两张卡牌，图案相同即可配对消除；记住每一颗星尘的位置，用最少的步数全部找齐。
+A free, no-signup memory matching game with three difficulties, timer, move counter and best score, fully offline.
 
-**在线游玩**：https://jk1186439-dotcom.github.io/star-memory-match/
+**Live demo:** https://jk1186439-dotcom.github.io/star-memory-match/
 
-## 功能
+[简体中文](README.zh-CN.md)
 
-- 三种难度：简单 4×3（6 对）、普通 4×4（8 对）、困难 6×5（15 对）
-- 计时、计步、配对进度实时显示
-- 每种难度单独保存最佳成绩（步数优先，其次用时），只存在你自己的浏览器 `localStorage` 里，不上传任何数据
-- 可开关的轻音效（浏览器 WebAudio 现场合成，无外部音频文件）
-- 键盘可玩：Tab 选择卡牌，回车翻开；带无障碍标签
-- 移动端自适应，手机、平板、电脑都能玩
-- 单文件、零依赖、离线可用：把 `index.html` 保存到本地双击打开即可
+## Features
 
-## 玩法
+- Three difficulty levels
+- Timer and move counter
+- Best score saved locally
+- Works offline, no account
 
-1. 选择难度，点击「重新开始」或直接点任意卡牌开始（首次翻牌自动计时）。
-2. 每次翻开两张：相同则保留并计一对，不同则短暂提示后扣回，计一步。
-3. 全部配对完成即获胜，弹窗显示步数与用时；破纪录会自动保存。
+## Quick start
 
-## 本地运行
+Open the live demo above, or download `index.html` and open it in any modern browser. No build step, no dependencies.
 
-直接用浏览器打开 `index.html`，或在本目录起一个静态服务器：
+## Why this exists
 
-```bash
-python3 -m http.server 8000
-# 浏览器访问 http://localhost:8000
-```
+Built as an original, local-first tool: no account, no tracking, no server, and it keeps working offline. It is maintained under a quality-first open-source standard — real functionality only, no fake buttons or fabricated statistics.
 
-## 说明
+## Privacy
 
-- 本作品为原创，卡牌图案使用通用 Unicode 符号，未使用任何第三方图片、音乐或字体素材。
-- 无演示数据、无账号系统、不收集个人信息。
+Everything runs locally in your browser/terminal. No data is uploaded. Any demo data is fictional.
 
-## 许可证
+## Known limitations
 
-[MIT](LICENSE)
+See [CHANGELOG.md](CHANGELOG.md) for the current state and planned improvements. This is a small single-purpose tool; it intentionally does not try to replace full-featured commercial products.
+
+## Contributing
+
+Issues and pull requests are welcome. Please verify core functionality by actually running it before submitting.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

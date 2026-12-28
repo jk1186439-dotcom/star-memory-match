@@ -74,6 +74,10 @@
   .modal-card .big{color:var(--accent);font-size:20px;font-weight:800}
   footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px;line-height:1.8}
   @media (max-width:480px){.board{gap:7px}.card{border-radius:10px}.seg button{padding:7px 12px}}
+
+/* V3 accessibility: respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
 </style>
 <!-- silk-glass-v1 : liquid glass silk layer, default light -->
 <script>try{document.documentElement.dataset.silkTheme=localStorage.getItem('silk-theme')||'light'}catch(e){document.documentElement.dataset.silkTheme='light'}</script>
